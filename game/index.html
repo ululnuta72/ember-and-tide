@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember &amp; Tide — a lantern duel</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <div id="lanterns" aria-hidden="true"></div>
+
+  <!-- ======= title screen ======= -->
+  <section id="titleScreen" class="screen">
+    <div class="titleFan" id="titleFan" aria-hidden="true"></div>
+    <h1 class="gameTitle">Ember <span class="amp">&amp;</span> Tide</h1>
+    <p class="tagline">A lantern duel in three elements. Outguess the Keeper,
+      chain your streaks, and snuff his light before he snuffs yours.</p>
+    <div class="cycle" aria-label="Element cycle">
+      <span class="cyc ember">Ember</span><span class="beats">burns</span>
+      <span class="cyc verdant">Verdant</span><span class="beats">drinks</span>
+      <span class="cyc tide">Tide</span><span class="beats">douses</span>
+      <span class="cyc ember">Ember</span>
+    </div>
+    <div class="difficulty" role="radiogroup" aria-label="Difficulty">
+      <button class="diffBtn" data-diff="cozy">Cozy<small>a gentle Keeper</small></button>
+      <button class="diffBtn selected" data-diff="keen">Keen<small>he watches your habits</small></button>
+      <button class="diffBtn" data-diff="ruthless">Ruthless<small>he counts every card</small></button>
+    </div>
+    <button id="startBtn" class="bigBtn">Light the lanterns</button>
+    <button id="howBtn" class="ghostBtn">How to play</button>
+    <p class="keysHint">Mouse or keys 1–5 to play a card · H help · M mute</p>
+  </section>
+
+  <!-- ======= table ======= -->
+  <section id="tableScreen" class="screen hidden">
+    <header id="keeperBar" class="fighterBar">
+      <div class="portrait" id="keeperPortrait" aria-hidden="true"></div>
+      <div class="fighterMeta">
+        <div class="fighterName">The Lantern Keeper <span id="diffTag" class="diffTag">Keen</span></div>
+        <div class="hpRow"><div class="hpBar"><div id="keeperHpFill" class="hpFill keeper"></div></div>
+        <span id="keeperHpText" class="hpText">30</span></div>
+      </div>
+      <div class="streakBox" id="keeperStreak" title="Keeper streak"></div>
+      <div id="keeperHand" class="hand backs" aria-label="Keeper hand"></div>
+    </header>
+
+    <div id="duelRow">
+      <div class="sidePanel" id="logPanel">
+        <div class="panelTitle">The duel so far</div>
+        <ul id="logList"></ul>
+      </div>
+      <div id="arena">
+        <div id="roundBanner">Round 1</div>
+        <div id="slots">
+          <div class="slotWrap"><div class="slotLabel">Keeper plays</div><div id="keeperSlot" class="slot"></div></div>
+          <div id="vsBadge">VS</div>
+          <div class="slotWrap"><div class="slotLabel">You play</div><div id="playerSlot" class="slot"></div></div>
+        </div>
+        <div id="verdict">Choose a card from your hand.</div>
+        <div id="deckInfo"></div>
+      </div>
+      <div class="sidePanel" id="scorePanel">
+        <div class="panelTitle">Score</div>
+        <div class="scoreRow"><span>Rounds won</span><b id="scoreWon">0</b></div>
+        <div class="scoreRow"><span>Rounds lost</span><b id="scoreLost">0</b></div>
+        <div class="scoreRow"><span>Clashes</span><b id="scoreClash">0</b></div>
+        <div class="scoreRow"><span>Best streak</span><b id="scoreStreak">0</b></div>
+        <div class="scoreRow"><span>Biggest hit</span><b id="scoreHit">0</b></div>
+        <div class="cycleMini">
+          <span class="ember">Ember</span>›<span class="verdant">Verdant</span>›<span class="tide">Tide</span>›<span class="ember">Ember</span>
+          <small>winning element adds +4 power</small>
+        </div>
+        <button id="muteBtn" class="smallBtn">Sound: on</button>
+        <button id="quitBtn" class="smallBtn">Abandon duel</button>
+      </div>
+    </div>
+
+    <footer id="playerBar" class="fighterBar">
+      <div class="portrait you" aria-hidden="true"></div>
+      <div class="fighterMeta">
+        <div class="fighterName">You, the challenger</div>
+        <div class="hpRow"><div class="hpBar"><div id="playerHpFill" class="hpFill player"></div></div>
+        <span id="playerHpText" class="hpText">30</span></div>
+      </div>
+      <div class="streakBox" id="playerStreak" title="Your streak"></div>
+      <div id="playerHand" class="hand" aria-label="Your hand"></div>
+    </footer>
+  </section>
+
+  <!-- ======= end screen ======= -->
+  <section id="endScreen" class="screen hidden">
+    <div id="endArt" aria-hidden="true"></div>
+    <h1 id="endTitle">The lanterns are yours</h1>
+    <p id="endText"></p>
+    <div id="endStats"></div>
+    <button id="againBtn" class="bigBtn">Duel again</button>
+    <button id="menuBtn" class="ghostBtn">Back to title</button>
+  </section>
+
+  <!-- ======= help ======= -->
+  <div id="helpOverlay" class="hidden" role="dialog" aria-label="How to play">
+    <div class="helpCard">
+      <h2>How the duel works</h2>
+      <p>Both duelists hold <b>30 lantern-light</b> and a hand of five cards.
+      Each round you both secretly commit one card, then reveal together.</p>
+      <p><b>Power</b> is the number on the card, <b>+4</b> if its element beats
+      the other: <span class="ember">Ember burns Verdant</span>,
+      <span class="verdant">Verdant drinks Tide</span>,
+      <span class="tide">Tide douses Ember</span>. Higher power wins the round
+      and deals damage equal to the difference. Equal power is a
+      <b>clash</b> — both lose 1 light.</p>
+      <p>Win rounds with the <b>same element in a row</b> to build a streak:
+      each streak step adds +1 damage. Three special cards bend the rules:</p>
+      <ul>
+        <li><b>Surge</b> (power 6) — if it wins, damage is doubled.</li>
+        <li><b>Aegis</b> (power 3) — you take no damage this round and mend 2 light.</li>
+        <li><b>Echo</b> — copies the Keeper's element at his number +1.</li>
+      </ul>
+      <p>After each round both duelists draw back up to five. When the deck
+      and hands run out, whoever still burns brighter wins. Snuff the
+      Keeper to 0 to win at once.</p>
+      <p class="keysHint">Click a card or press 1–5 · ←/→ + Enter also works · M mute</p>
+      <button id="helpClose" class="bigBtn">Back to the table</button>
+    </div>
+  </div>
+  <div id="floaters" aria-hidden="true"></div>
+</div>
+<script src="src/game.js"></script>
+</body>
+</html>
