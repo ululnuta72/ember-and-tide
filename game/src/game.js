@@ -70,13 +70,14 @@ const G = {
   player: null, keeper: null, focusIdx: 0,
   stats: { won: 0, lost: 0, clash: 0, bestStreak: 0, biggestHit: 0 },
   history: [], // player's played suits, for the Keeper's memory
+  spentHigh: 0, // player's spent 8s and 9s; Ruthless presses when they are gone
 };
 function newFighter() { return { hp: MAX_HP, hand: [], streakSuit: null, streak: 0 }; }
 
 function startGame(seed) {
   G.rng = seed != null ? mulberry(seed) : Math.random;
   G.deck = buildDeck(G.rng);
-  G.round = 0; G.busy = false; G.over = false; G.history = [];
+  G.round = 0; G.busy = false; G.over = false; G.history = []; G.spentHigh = 0; G.focusIdx = 0;
   G.player = newFighter(); G.keeper = newFighter();
   G.stats = { won: 0, lost: 0, clash: 0, bestStreak: 0, biggestHit: 0 };
   for (let i = 0; i < HAND_SIZE; i++) { G.player.hand.push(G.deck.pop()); G.keeper.hand.push(G.deck.pop()); }
@@ -109,6 +110,8 @@ function playCard(index) {
   G.player.hand.splice(index, 1);
   G.keeper.hand.splice(G.keeper.hand.indexOf(his), 1);
   if (mine.suit !== "special") G.history.push(mine.suit);
+  if (!mine.special && mine.value >= 8) G.spentHigh++;
+  G.focusIdx = Math.max(0, Math.min(G.focusIdx, G.player.hand.length - 1));
   renderHands();
   const pSlot = $("playerSlot"), kSlot = $("keeperSlot");
   pSlot.innerHTML = ""; kSlot.innerHTML = "";
@@ -272,6 +275,9 @@ function keeperChoose() {
       if (card.suit === counter && counts[feared] > 0) score += 3.6;
       if (G.keeper.streakSuit === card.suit && G.keeper.streak >= 1) score += 1.8;
       if (card.value >= 8 && G.round < 4) score -= 1.6; // save the big guns
+      // Ruthless counts: once the challenger's 8s and 9s are spent, press
+      // with mid cards instead of hoarding them for a threat that is gone.
+      if (G.diff === "ruthless" && G.spentHigh >= 2 && card.value >= 6) score += 1.7;
     }
     if (score > bestScore) { bestScore = score; best = card; }
   }
